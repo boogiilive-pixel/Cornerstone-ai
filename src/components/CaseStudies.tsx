@@ -65,7 +65,7 @@ export default function CaseStudies() {
         en: "Executive business English app for founders and business owners with 10-minute micro-lessons and real-time AI speech coaching." 
       },
       image: "/assets/aistudio/Bizora_Coach_Sunrise_Mockup_af018c1a.png",
-      link: "/bizora",
+      link: "https://www.bizora.mn/",
       stack: ["iOS", "AI Speech Coach", "React", "Mobile"]
     },
     {
