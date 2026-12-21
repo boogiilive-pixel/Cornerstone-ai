@@ -81,6 +81,18 @@ export default function CaseStudies() {
       stack: ["Next.js", "i18n", "Tailwind", "Admissions"]
     },
     {
+      id: 22,
+      category: "Mobile",
+      title: { mn: "Talk Mongolian - Монгол хэл сурах апп", en: "Talk Mongolian - Mongolian Language App" },
+      description: { 
+        mn: "Монголд ажиллаж амьдарч буй гадаад иргэдэд зориулсан уугуул дуудлага, бодит харилцаа, AI багш болон соёлын тайлбартай монгол хэлний мобайл апп.", 
+        en: "Everyday Mongolian language app for life and work in Mongolia featuring native voices, real situations, an AI tutor, and culture notes." 
+      },
+      image: "/talk-mongolian.jpg",
+      link: "https://talkmongolian.com/",
+      stack: ["iOS", "Android", "AI Tutor", "Mobile"]
+    },
+    {
       id: 2,
       category: "Mobile",
       title: { mn: "Хувь хүний хөгжлийн бүрэн автомат апп", en: "Personal Development Automation App" },
