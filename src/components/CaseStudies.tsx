@@ -66,7 +66,8 @@ export default function CaseStudies() {
       },
       image: "/assets/aistudio/Bizora_Coach_Sunrise_Mockup_af018c1a.png",
       link: "https://www.bizora.mn/",
-      stack: ["iOS", "AI Speech Coach", "React", "Mobile"]
+      stack: ["iOS", "AI Speech Coach", "React", "Mobile"],
+      containPhone: true
     },
     {
       id: 21,
@@ -350,11 +351,26 @@ export default function CaseStudies() {
                 className="group bg-[#0F1729] rounded-xl overflow-hidden border border-white/5 hover:border-[#C49A3C]/30 transition-all duration-500 hover:-translate-y-1"
               >
                 {/* Thumbnail */}
-                <div className="aspect-[16/10] overflow-hidden relative">
+                <div className={`aspect-[16/10] overflow-hidden relative ${
+                  item.containPhone
+                    ? "bg-gradient-to-br from-[#F4F8FF] via-[#EEF5FF] to-[#E6F7F5] flex items-center justify-center"
+                    : ""
+                }`}>
+                  {item.containPhone && (
+                    <>
+                      <div className="absolute -left-8 top-1/2 -translate-y-1/2 w-52 h-52 rounded-full bg-[#1D63ED]/25 blur-3xl pointer-events-none" />
+                      <div className="absolute -right-6 top-1/2 -translate-y-1/2 w-52 h-52 rounded-full bg-[#00D2B8]/25 blur-3xl pointer-events-none" />
+                      <div className="absolute bottom-2 left-1/2 -translate-x-1/2 w-44 h-24 rounded-full bg-[#FFB84D]/25 blur-2xl pointer-events-none" />
+                    </>
+                  )}
                   <motion.img 
                     src={item.image} 
                     alt={item.title[language]}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    className={
+                      item.containPhone
+                        ? "h-[86%] w-auto object-contain relative z-10 drop-shadow-[0_18px_30px_rgba(8,32,82,0.28)] transition-transform duration-700 group-hover:scale-105"
+                        : "w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    }
                     referrerPolicy="no-referrer"
                     onError={(e) => {
                       if (item.image === "/mongol-trails.png") {
@@ -364,7 +380,7 @@ export default function CaseStudies() {
                       }
                     }}
                   />
-                  <div className="absolute inset-0 bg-black/5 group-hover:bg-black/20 transition-colors duration-500" />
+                  <div className="absolute inset-0 bg-black/5 group-hover:bg-black/15 transition-colors duration-500 pointer-events-none" />
                 </div>
 
                 {/* Card Content */}
