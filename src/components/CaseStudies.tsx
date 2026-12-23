@@ -21,16 +21,16 @@ export default function CaseStudies() {
 
   const cases = [
     {
-      id: 1,
+      id: 23,
       category: "AI",
-      title: { mn: "Мэргэжлээ сонгох бүрэн автомат систем", en: "Fully Automated Career Selection System" },
+      title: { mn: "Төсөлч - AI төсөл, бизнес төлөвлөгөөний платформ", en: "Tosolch - AI Business Plan & Proposal Platform" },
       description: { 
-        mn: "Мэргэжил сонголтын ухаалаг зөвлөх систем болон бүрэн автоматжуулсан процесс.", 
-        en: "Intelligent career advisory system and fully automated process." 
+        mn: "Монгол хэл дээр төсөл, бизнес төлөвлөгөө, ТЭЗҮ-г AI-аар бичих платформ. 121 салбарын бэлэн загвар, 5 жилийн санхүүгийн тооцоо (NPV, IRR), SWOT болон Word татах систем.", 
+        en: "Mongolian AI platform for creating business plans, proposals, and feasibility studies with 121 industry templates, 5-year financial models (NPV, IRR), SWOT analysis, and Word export." 
       },
-      image: "https://lh3.googleusercontent.com/d/1E56NBG6aF2eI87IP9WYDhvetefmxpCs-",
-      link: "https://mergejil.com/",
-      stack: ["AI", "Python", "React"]
+      image: "/tosolch.webp",
+      link: "https://www.tosolch.com/",
+      stack: ["AI", "SaaS", "FinModel", "Word/PDF"]
     },
     {
       id: 16,
@@ -92,6 +92,18 @@ export default function CaseStudies() {
       image: "/talk-mongolian.jpg",
       link: "https://talkmongolian.com/",
       stack: ["iOS", "Android", "AI Tutor", "Mobile"]
+    },
+    {
+      id: 1,
+      category: "AI",
+      title: { mn: "Мэргэжлээ сонгох бүрэн автомат систем", en: "Fully Automated Career Selection System" },
+      description: { 
+        mn: "Мэргэжил сонголтын ухаалаг зөвлөх систем болон бүрэн автоматжуулсан процесс.", 
+        en: "Intelligent career advisory system and fully automated process." 
+      },
+      image: "https://lh3.googleusercontent.com/d/1E56NBG6aF2eI87IP9WYDhvetefmxpCs-",
+      link: "https://mergejil.com/",
+      stack: ["AI", "Python", "React"]
     },
     {
       id: 2,
