@@ -11,6 +11,7 @@ interface YTPlayer {
   mute: () => void;
   unMute: () => void;
   setVolume: (volume: number) => void;
+  setPlaybackQuality?: (suggestedQuality: string) => void;
   isMuted: () => boolean;
   destroy: () => void;
 }
@@ -104,6 +105,7 @@ export default function Hero() {
           modestbranding: 1,
           playsinline: 1,
           iv_load_policy: 3,
+          vq: "hd1080",
           enablejsapi: 1,
           origin: window.location.origin,
         },
@@ -112,6 +114,7 @@ export default function Hero() {
             if (!isMounted) return;
             playerReadyRef.current = true;
             event.target.mute();
+            event.target.setPlaybackQuality?.("hd1080");
             if (loaderDoneRef.current) {
               event.target.playVideo();
             }
@@ -320,152 +323,148 @@ export default function Hero() {
         )}
       </AnimatePresence>
 
-      {/* Hero Section with Large Cinema Video */}
-      <section className="relative min-h-screen flex flex-col justify-center overflow-hidden pt-24 pb-16 md:pt-28 md:pb-20 bg-navy-900">
+      {/* Hero Section: True Edge-to-Edge Full-Bleed HD Video First, Followed by Headline & CTAs */}
+      <section className="relative flex flex-col justify-center overflow-hidden pt-20 pb-16 md:pb-24 bg-navy-900">
         {/* Ambient Background Glow */}
         <div className="absolute inset-0 z-0 pointer-events-none">
-          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[720px] h-[420px] bg-gold-500/8 rounded-full blur-[140px]" />
+          <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[820px] h-[440px] bg-gold-500/8 rounded-full blur-[150px]" />
           <div className="absolute bottom-0 right-1/4 w-[480px] h-[360px] bg-navy-700/40 rounded-full blur-[130px]" />
         </div>
 
+        {/* 1. True Edge-to-Edge Full-Bleed 16:9 HD Video Frame */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: isLoading ? 0 : 1 }}
+          transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+          className="relative z-10 w-full"
+        >
+          <div className="relative w-full aspect-video bg-[#050814] overflow-hidden border-y border-gold-500/20 shadow-[0_32px_100px_-24px_rgba(0,0,0,0.9)]">
+            {/* Poster backdrop beneath iframe so there is never a blank flash */}
+            <img
+              src={posterSrc}
+              alt={
+                language === "mn"
+                  ? "Чингис хааны мэндчилгээ — CornerstoneAI танилцуулга видео"
+                  : "Featured Presentation — CornerstoneAI"
+              }
+              referrerPolicy="no-referrer"
+              onError={() =>
+                setPosterSrc(
+                  `https://i.ytimg.com/vi/${HERO_VIDEO_ID}/hqdefault.jpg`
+                )
+              }
+              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 pointer-events-none ${
+                isPlaying ? "opacity-0" : "opacity-60"
+              }`}
+            />
+
+            {/* YouTube Player Mount (or Fallback Direct Embed) */}
+            {!useFallbackEmbed ? (
+              <div
+                ref={playerMountRef}
+                className="absolute inset-0 w-full h-full [&>iframe]:w-full [&>iframe]:h-full [&>iframe]:border-0"
+              />
+            ) : (
+              !isLoading && (
+                <iframe
+                  src={`https://www.youtube.com/embed/${HERO_VIDEO_ID}?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&vq=hd1080`}
+                  title={
+                    language === "mn"
+                      ? "Чингис хааны мэндчилгээ"
+                      : "CornerstoneAI Featured Video"
+                  }
+                  className="absolute inset-0 w-full h-full border-0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allowFullScreen
+                />
+              )
+            )}
+          </div>
+        </motion.div>
+
+        {/* Below-Video Controls & Editorial Content */}
         <div className="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          {/* Compact Editorial Headline */}
+          {/* Video Caption & Unobstructed Sound Control Bar */}
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm text-white/55">
+              <span className="text-white/90 font-medium">
+                {language === "mn"
+                  ? "Чингис хааны мэндчилгээ"
+                  : "Chinggis Khaan Greeting"}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span className="font-mono tabular-nums">16:00</span>
+              <span aria-hidden="true">·</span>
+              <span>Full HD 1080p</span>
+            </div>
+
+            {!useFallbackEmbed && !isLoading && (
+              <button
+                type="button"
+                onClick={handleToggleSound}
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400 ${
+                  isMuted
+                    ? "bg-gold-500 text-navy-900 hover:bg-gold-400 shadow-[0_8px_24px_rgba(212,175,55,0.3)]"
+                    : "bg-white/5 text-white/85 hover:bg-white/10 border border-white/15"
+                }`}
+              >
+                {isMuted ? (
+                  <>
+                    <VolumeX className="w-4 h-4 shrink-0" />
+                    <span>{language === "mn" ? "Дуу нээх" : "Unmute"}</span>
+                  </>
+                ) : (
+                  <>
+                    <Volume2 className="w-4 h-4 shrink-0 text-gold-400" />
+                    <span>{language === "mn" ? "Дуу хаах" : "Mute"}</span>
+                  </>
+                )}
+              </button>
+            )}
+          </div>
+
+          {/* 2. Editorial Headline, Description & Primary CTAs Below Video */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: isLoading ? 0 : 1, y: isLoading ? 16 : 0 }}
-            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-            className="text-center max-w-4xl mx-auto mb-7 md:mb-9"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: isLoading ? 0 : 1, y: isLoading ? 20 : 0 }}
+            transition={{ duration: 0.75, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+            className="text-center max-w-4xl mx-auto mt-14 md:mt-20"
           >
-            <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-serif font-bold tracking-tight leading-[1.12] text-white mb-4 [text-wrap:balance]">
+            <h1 className="text-3xl sm:text-5xl lg:text-[56px] font-serif font-bold tracking-tight leading-[1.12] text-white mb-5 [text-wrap:balance]">
               {t("hero_title_1")}{" "}
               <span className="text-gradient-gold">{t("hero_title_2")}</span>
             </h1>
-            <p className="text-sm sm:text-base text-white/65 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-base sm:text-lg text-white/65 max-w-2xl mx-auto leading-relaxed mb-8">
               {t("hero_desc")}
             </p>
-          </motion.div>
 
-          {/* Giant 16:9 Cinema Video Frame */}
-          <motion.div
-            initial={{ opacity: 0, y: 24, scale: 0.985 }}
-            animate={{
-              opacity: isLoading ? 0 : 1,
-              y: isLoading ? 24 : 0,
-              scale: isLoading ? 0.985 : 1,
-            }}
-            transition={{ duration: 0.8, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-            className="relative w-full"
-          >
-            <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-gold-500/25 bg-[#050814] shadow-[0_32px_100px_-24px_rgba(0,0,0,0.9)]">
-              {/* Poster backdrop beneath iframe so there is never a blank flash */}
-              <img
-                src={posterSrc}
-                alt={
-                  language === "mn"
-                    ? "Чингис хааны мэндчилгээ — CornerstoneAI танилцуулга видео"
-                    : "Featured Presentation — CornerstoneAI"
+            <div className="flex flex-wrap items-center justify-center gap-4">
+              <button
+                type="button"
+                onClick={() =>
+                  document
+                    .getElementById("contact")
+                    ?.scrollIntoView({ behavior: "smooth" })
                 }
-                referrerPolicy="no-referrer"
-                onError={() =>
-                  setPosterSrc(
-                    `https://i.ytimg.com/vi/${HERO_VIDEO_ID}/hqdefault.jpg`
-                  )
+                className="px-7 py-3.5 bg-gold-500 text-navy-900 rounded-lg font-bold text-sm sm:text-base flex items-center gap-2 glow-gold hover:bg-gold-400 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                {t("nav_cta")}
+                <ArrowRight className="w-4 h-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  document
+                    .getElementById("contact")
+                    ?.scrollIntoView({ behavior: "smooth" })
                 }
-                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 pointer-events-none ${
-                  isPlaying ? "opacity-0" : "opacity-60"
-                }`}
-              />
-
-              {/* YouTube Player Mount (or Fallback Direct Embed) */}
-              {!useFallbackEmbed ? (
-                <div
-                  ref={playerMountRef}
-                  className="absolute inset-0 w-full h-full [&>iframe]:w-full [&>iframe]:h-full [&>iframe]:border-0"
-                />
-              ) : (
-                !isLoading && (
-                  <iframe
-                    src={`https://www.youtube.com/embed/${HERO_VIDEO_ID}?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1`}
-                    title={
-                      language === "mn"
-                        ? "Чингис хааны мэндчилгээ"
-                        : "CornerstoneAI Featured Video"
-                    }
-                    className="absolute inset-0 w-full h-full border-0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    referrerPolicy="strict-origin-when-cross-origin"
-                    allowFullScreen
-                  />
-                )
-              )}
-
-              {/* Sound Toggle (placed top-right so bottom YouTube controls remain completely clear) */}
-              {!useFallbackEmbed && !isLoading && (
-                <button
-                  type="button"
-                  onClick={handleToggleSound}
-                  className={`absolute top-4 right-4 z-20 inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400 ${
-                    isMuted
-                      ? "bg-gold-500 text-navy-900 hover:bg-gold-400 shadow-[0_10px_30px_rgba(212,175,55,0.35)]"
-                      : "bg-[#060B1A]/75 text-white/90 hover:bg-[#060B1A]/90 border border-white/15 backdrop-blur-md"
-                  }`}
-                >
-                  {isMuted ? (
-                    <>
-                      <VolumeX className="w-4 h-4 shrink-0" />
-                      <span>{language === "mn" ? "Дуу нээх" : "Unmute"}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Volume2 className="w-4 h-4 shrink-0 text-gold-400" />
-                      <span>{language === "mn" ? "Дуу хаах" : "Mute"}</span>
-                    </>
-                  )}
-                </button>
-              )}
-            </div>
-
-            {/* Clean Metadata & CTA Footer Bar under Video */}
-            <div className="mt-6 flex flex-col md:flex-row items-center justify-between gap-5">
-              <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 text-xs sm:text-sm text-white/55">
-                <span className="text-white/85 font-medium">
-                  {language === "mn"
-                    ? "Чингис хааны мэндчилгээ"
-                    : "Chinggis Khaan Greeting"}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span className="font-mono tabular-nums">16:00</span>
-                <span aria-hidden="true">·</span>
-                <span>Full HD</span>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={() =>
-                    document
-                      .getElementById("contact")
-                      ?.scrollIntoView({ behavior: "smooth" })
-                  }
-                  className="px-6 py-3 bg-gold-500 text-navy-900 rounded-lg font-bold text-sm flex items-center gap-2 glow-gold hover:bg-gold-400 transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  {t("nav_cta")}
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    document
-                      .getElementById("contact")
-                      ?.scrollIntoView({ behavior: "smooth" })
-                  }
-                  className="px-6 py-3 bg-white/5 border border-white/15 text-white rounded-lg font-semibold text-sm flex items-center gap-2 hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  <Calendar className="w-4 h-4 text-gold-500" />
-                  {t("hero_cta")}
-                </button>
-              </div>
+                className="px-7 py-3.5 bg-white/5 border border-white/15 text-white rounded-lg font-semibold text-sm sm:text-base flex items-center gap-2 hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <Calendar className="w-4 h-4 text-gold-500" />
+                {t("hero_cta")}
+              </button>
             </div>
           </motion.div>
         </div>
